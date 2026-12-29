@@ -1,8 +1,0 @@
-blank_issues_enabled: false
-contact_links:
-  - name: 多人协作指南
-    url: https://github.com/aliangxin/mlearning-zzh/blob/main/CONTRIBUTING.md
-    about: 提交 Issue 或 Pull Request 前请先阅读协作流程。
-  - name: 实验协议
-    url: https://github.com/aliangxin/mlearning-zzh/blob/main/docs/experiment_protocol.md
-    about: 数据划分、评价指标和复现要求以这里为准。

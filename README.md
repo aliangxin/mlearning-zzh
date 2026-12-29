@@ -14,18 +14,18 @@
 - 评估光照变化、噪声等退化条件对检测效果的影响。
 - 整理可复现的实验结果，并提供 AI 验布场景的推理演示。
 
-## 协作与规范
+## 协作方式
 
-- **开始开发前请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。**
-- 所有改动通过功能分支 + Pull Request 合入 `main`，至少一名队友批准并通过 CI。
-- 数据划分、实验口径和复现要求见 [docs/experiment_protocol.md](docs/experiment_protocol.md)。
-- 数据集来源、许可证和划分信息记录在 [docs/dataset.md](docs/dataset.md)。
-- 原始数据、处理后的数据和模型权重不进入 Git；划分文件和轻量级实验摘要需要提交。
+- 两个人直接向 `main` 提交并推送即可，无需 PR 审批。
+- 建议小步提交；较大的改动或并行实验可以临时开分支，完成后再合并。
+- CI 在每次推送到 `main` 时自动运行 lint、测试和 CLI 冒烟测试，推送前本地跑一下测试即可。
+- 原始数据、处理后数据和模型权重不提交；数据来源、许可证和固定划分写在 README 或最终报告中。
+- 后续任务见 GitHub Issues（#3–#9），用标签和里程碑区分即可。
 
 ## 快速开始
 
 推荐使用 [uv](https://docs.astral.sh/uv/) 管理 Python 和依赖。项目默认使用 Python 3.13，
-完整依赖版本保存在 `uv.lock`，CI 与本地使用同一份锁定结果。
+完整依赖版本保存在 `uv.lock`。
 
 ```powershell
 git clone https://github.com/aliangxin/mlearning-zzh.git
@@ -33,15 +33,6 @@ cd mlearning-zzh
 uv sync --frozen --extra dev
 uv run pytest -q
 ```
-
-可选：安装提交前自动检查钩子（CI 仍会强制检查，不安装也不影响协作）：
-
-```powershell
-uv run pre-commit install
-```
-
-如果本机用户目录的 `.cache` 不可写，可以先设置项目内缓存路径再安装：
-`$env:PRE_COMMIT_HOME = Join-Path $PWD ".pre-commit-cache"`。
 
 不使用 `uv` 时，也可以用普通虚拟环境：
 
@@ -54,9 +45,17 @@ python -m pytest -q
 
 macOS / Linux 激活虚拟环境使用 `source .venv/bin/activate`。
 
+可选安装 pre-commit 钩子（不安装也不影响，CI 仍会检查）：
+
+```powershell
+uv run pre-commit install
+```
+
+如果本机用户目录的 `.cache` 不可写，可以先设置 `$env:PRE_COMMIT_HOME = Join-Path $PWD ".pre-commit-cache"`。
+
 ## 先跑通演示基线
 
-在真实数据集准备好之前，可以先生成一组合成的织物纹理 / 瑕疵图像，完整跑通
+在真实数据集准备好之前，可以先生成一组带固定种子的合成纹理 / 瑕疵图像，完整跑通
 “生成数据 → 训练 → 评估”流程：
 
 ```powershell
@@ -68,15 +67,15 @@ uv run fabric-defect evaluate --model outputs/demo/model.joblib --output outputs
 也可以使用 `uv run python -m fabric_defect ...` 调用同一个命令行入口。生成的
 `data/raw/demo/` 和 `outputs/` 都被 `.gitignore` 忽略。
 
-- `train` 只用训练集拟合，并在验证集上计算指标；**不会读取测试集**。
-- `evaluate` 默认读取模型配置中的 `test_manifest`，只应在模型确定后用于最终评估。
+- `train` 只用训练集拟合，并在验证集上计算指标；不会读取测试集。
+- `evaluate` 默认读取模型配置中的 `test_manifest`，用于最终测试集评估。
 - 训练输出包括 `model.joblib`、`metrics.json`、`config.yaml`；测试评估结果另存为
   `test_metrics.json`。
 
 ## 使用真实数据
 
-1. 按 Issue 完成数据集确定、下载和固定划分，补全 `docs/dataset.md`。
-2. 检查 `configs/baseline.yaml` 中的数据路径和训练参数。
+1. 下载并整理公开数据集，确定固定的 `train / val / test` 划分。
+2. 在 `configs/baseline.yaml` 中修改数据路径和参数。
 3. 运行基线和最终评估：
 
 ```powershell
@@ -93,6 +92,9 @@ sample_001.png,normal,fabric_A
 sample_002.png,defect,fabric_B
 ```
 
+同一原始样本或同一块面料产生的多张图，建议给相同的 `group_id`，划分时避免同一组同时进入
+训练集和测试集。测试集只在模型确定后通过 `evaluate` 使用。
+
 ## 当前基线能力
 
 - **预处理**：缩放到固定尺寸；可选 `clahe` 增强。新增增强方式请扩展
@@ -102,19 +104,15 @@ sample_002.png,defect,fabric_B
 - **分类器**：`svm`、`logistic_regression`、`random_forest`、`knn`，统一经过
   `StandardScaler` 包装；随机种子统一来自配置顶层 `seed`。
 - **输出指标**：Accuracy、Precision、Recall、F1、ROC-AUC（两个类别都存在时）以及混淆矩阵。
-- **演示数据**：`make-demo-data` 生成固定种子的合成图像和划分，仅用于流程验收和测试，
-  不代表真实工业数据上的性能。
-
-新增特征、分类器或数据划分时，请同步补充测试和实验记录；不要为了提升验证分数而修改测试集。
+- **演示数据**：`make-demo-data` 生成合成图像和划分，仅用于流程验收和测试，不代表真实
+  工业数据上的性能。
 
 ## 目录结构
 
 ```text
 .
-├─ .github/                    # CI、Issue 模板、PR 模板、Dependabot
+├─ .github/workflows/ci.yml    # CI：lint、格式、测试和 CLI 冒烟
 ├─ configs/                    # demo.yaml（合成演示）与 baseline.yaml（真实数据模板）
-├─ data/                       # 数据说明；原始、中间、处理后的数据均被 Git 忽略
-├─ docs/                       # 数据集卡片、实验协议
 ├─ src/fabric_defect/
 │  ├─ cli.py                   # make-demo-data / train / evaluate 命令
 │  ├─ config.py                # YAML 配置校验与序列化
@@ -125,7 +123,6 @@ sample_002.png,defect,fabric_B
 │  ├─ pipeline.py              # 训练、保存模型、独立评估
 │  └─ synthetic.py             # 合成演示数据生成
 ├─ tests/                      # 配置、特征、分类器和 CLI 冒烟测试
-├─ CONTRIBUTING.md             # 多人协作流程
 ├─ .editorconfig               # 编辑器缩进与换行约定
 ├─ .gitattributes              # Git 文本 / 二进制与换行约定
 ├─ .pre-commit-config.yaml     # 提交前自动 lint 与格式化
@@ -135,7 +132,7 @@ sample_002.png,defect,fabric_B
 └─ .python-version             # 项目 Python 版本
 ```
 
-## 常用开发命令
+## 常用命令
 
 ```powershell
 uv run ruff check .                  # lint
@@ -145,22 +142,21 @@ uv run pytest -q                     # 测试
 uv run pre-commit run --all-files    # 手动运行提交前检查
 ```
 
-安装了 `make` 的环境可以直接使用 `make sync`、`make hooks`、`make check`、`make demo`。
+安装了 `make` 的环境可以使用 `make sync`、`make check`、`make demo`。
 
 修改依赖时编辑 `pyproject.toml`，运行 `uv lock` 和 `uv sync --extra dev`，然后把
-`pyproject.toml` 与 `uv.lock` 一起提交。详细流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+`pyproject.toml` 与 `uv.lock` 一起提交。不要手工编辑 `uv.lock`。
 
 ## 当前状态
 
-- [x] 建立多人协作流程、Issue / PR 模板和基础 CI。
+- [x] 初始化仓库、任务标签与里程碑。
 - [x] 提供可运行的合成演示基线、CLI、单元测试和冒烟测试。
-- [x] 使用 `uv.lock` 锁定依赖，启用 pre-commit 与运行时依赖 CI。
-- [ ] 选定真实数据集并填写数据集卡片。
-- [ ] 提交固定的训练 / 验证 / 测试划分。
+- [x] 使用 `uv.lock` 锁定依赖，启用 pre-commit 与 CI。
+- [ ] 选定真实数据集，记录来源、许可证和固定训练 / 验证 / 测试划分。
 - [ ] 扩展图像增强与 Gabor 等纹理特征，完成特征 × 分类器对比。
 - [ ] 完成光照 / 噪声鲁棒性实验、推理演示与项目报告。
 
 ## 许可证
 
-项目代码采用 [MIT License](LICENSE)。使用的公开数据集遵循其各自许可证，引用要求记录在
-[docs/dataset.md](docs/dataset.md) 中；不要再分发许可证不允许再分发的原始数据。
+项目代码采用 [MIT License](LICENSE)。使用的公开数据集遵循其各自许可证；不要再分发许可证
+不允许再分发的原始数据。
