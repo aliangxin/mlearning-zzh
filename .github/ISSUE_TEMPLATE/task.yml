@@ -1,0 +1,35 @@
+name: 任务 / Task
+description: 拆分并跟踪一个开发、数据或文档任务
+title: "[Task] "
+labels:
+  - task
+body:
+  - type: textarea
+    id: background
+    attributes:
+      label: 背景与目标
+      description: 这个任务要解决什么问题？完成后应得到什么？
+      placeholder: 例如：实现 GLCM 纹理特征，并输出固定维度的特征向量。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      description: 列出可检查的完成条件。
+      placeholder: |
+        - [ ] 有单元测试
+        - [ ] 能在示例图片上运行
+        - [ ] 已更新使用说明
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 涉及范围与依赖
+      description: 涉及哪些目录、数据或接口？是否依赖其他 Issue？
+  - type: textarea
+    id: notes
+    attributes:
+      label: 补充说明
+      description: 可选的参考链接、设计草图或注意事项。

@@ -221,3 +221,21 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project data and generated artifacts
+/data/raw/
+/data/interim/
+/data/processed/
+/outputs/
+/models/
+*.pth
+*.pt
+*.onnx
+*.pkl
+*.joblib
+
+# Local environment files and OS metadata
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
