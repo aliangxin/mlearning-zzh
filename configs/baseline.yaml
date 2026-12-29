@@ -1,0 +1,21 @@
+# 真实数据集模板：完成数据准备和固定划分后，把路径改为团队的数据位置。
+seed: 42
+
+data:
+  image_dir: data/raw
+  train_manifest: data/splits/train.csv
+  val_manifest: data/splits/val.csv
+  test_manifest: data/splits/test.csv
+
+preprocessing:
+  image_size: [128, 128]
+  enhancement: none
+
+features:
+  - glcm
+  - lbp
+
+classifier:
+  name: svm
+  params:
+    C: 1.0

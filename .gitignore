@@ -237,5 +237,8 @@ __marimo__/
 # Local environment files and OS metadata
 .env.*
 !.env.example
+.pre-commit-cache/
+# Fallback tmp_path location when the system temp directory is unavailable.
+pytest-of-*/
 .DS_Store
 Thumbs.db
