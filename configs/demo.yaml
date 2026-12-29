@@ -1,0 +1,20 @@
+seed: 42
+
+data:
+  image_dir: data/raw/demo/images
+  train_manifest: data/raw/demo/splits/train.csv
+  val_manifest: data/raw/demo/splits/val.csv
+  test_manifest: data/raw/demo/splits/test.csv
+
+preprocessing:
+  image_size: [64, 64]
+  enhancement: none
+
+features:
+  - glcm
+  - lbp
+
+classifier:
+  name: svm
+  params:
+    C: 1.0

@@ -13,23 +13,42 @@
 
 ## 首次配置
 
+推荐使用 `uv`（项目默认 Python 3.13，依赖版本以 `uv.lock` 为准）：
+
 ```powershell
 git clone https://github.com/aliangxin/mlearning-zzh.git
 cd mlearning-zzh
 git config user.name "你的名字"
 git config user.email "你的 GitHub 邮箱或 noreply 邮箱"
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt -r requirements-dev.txt
+uv sync --frozen --extra dev
 ```
 
-第一次推送时，按 Git Credential Manager 的提示在浏览器中登录并授权 GitHub。
+可选地安装提交前钩子（不安装也不影响提交，CI 仍会强制检查）：
+
+```powershell
+uv run pre-commit install
+```
+
+如果 Windows 下提示用户目录的 `.cache` 无写入权限，可以先设置
+`$env:PRE_COMMIT_HOME = Join-Path $PWD ".pre-commit-cache"` 再运行安装或手动检查。
+
+如果本机没有 `uv`，可以使用普通虚拟环境：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+```
+
+第一次推送时，按 Git Credential Manager 的提示在浏览器中登录并授权 GitHub。没有安装
+pre-commit 钩子也不影响提交，CI 仍会执行相同的 lint、格式和测试检查。
 
 ## 日常开发流程
 
 ### 1. 从 Issue 开始
 
 先搜索是否已有相同 Issue；没有就新建一个任务、Bug 或实验 Issue，说明目标、范围和验收标准。
+当前已有从数据准备到演示的初始 Issues，可直接领取。
 
 ### 2. 同步并创建分支
 
@@ -55,11 +74,11 @@ git switch -c feat/glcm-features-yourname
 git status
 git diff
 git add 需要提交的文件
-git commit -m "feat: add GLCM texture feature extraction"
+git commit -m "feat: add Gabor texture feature extraction"
 ```
 
 提交信息使用 `feat:`、`fix:`、`exp:`、`docs:`、`test:`、`chore:` 等前缀。提交前确认没有加入
-数据、权重、输出图片或敏感信息。
+数据、权重、输出图片或敏感信息。安装 pre-commit 后，每次提交会自动运行 Ruff 检查和格式化。
 
 ### 4. 推送并创建 PR
 
@@ -105,23 +124,38 @@ git push
 不要在共享分支上使用 `git push --force`。如果同一文件频繁冲突，先沟通并由一人修改，
 或把功能拆成更小的模块和 PR。
 
+## 代码与依赖约定
+
+- 代码放在 `src/fabric_defect/`，测试放在 `tests/`，实验配置放在 `configs/`。
+- 依赖统一写在 `pyproject.toml`，不要手工编辑 `uv.lock`。
+- 修改依赖后运行 `uv lock` 和 `uv sync --extra dev`，提交时同时包含 `pyproject.toml` 与 `uv.lock`。
+- 新功能需要补充测试；提交前运行下面的本地检查。
+- 数据清单、标签映射和配置格式不要静默变更；如确需变更，在 PR 中说明并同步更新文档和测试。
+
+```powershell
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest -q
+uv run pre-commit run --all-files
+```
+
+改完后可以用合成演示快速验证 CLI 没有坏：
+
+```powershell
+uv run fabric-defect make-demo-data
+uv run fabric-defect train --config configs/demo.yaml --output outputs/demo
+uv run fabric-defect evaluate --model outputs/demo/model.joblib --output outputs/demo/test_metrics.json
+```
+
 ## 数据与实验约定
 
 - 数据负责人提交固定的 `train / val / test` 划分文件；所有人使用同一版本。
-- 测试集只在最终评估时使用，不能用测试集调参或选择模型。
+- `train` 只使用验证集选择模型；测试集只通过 `evaluate` 在最终评估时使用，不能用来调参。
 - 亮度、对比度、噪声等退化只在测试阶段用于鲁棒性评估，不改变训练标签。
 - 每次实验记录配置、随机种子、代码版本、指标和运行时间；只提交轻量级指标摘要。
 - 代码优先放在 `src/` 与 `scripts/`，Notebook 适合探索，提交前清除输出并避免多人同时改同一 Notebook。
 - 详细口径见 [docs/experiment_protocol.md](docs/experiment_protocol.md)。
 
-## 本地检查
-
-提交 PR 前至少运行：
-
-```powershell
-ruff check .
-ruff format --check .
-python -m pytest -q
-```
-
-CI 会在每次 PR 和 `main` 更新时自动运行同样的检查。
+现有 Issue 已按阶段拆好：确定数据集与固定划分（#3、#4）、增强与特征扩展（#5、#6）、
+特征与分类器对比（#7）、鲁棒性实验（#8）、推理演示（#9）。领取任务后把 Issue 指派给自己，
+并在 PR 中关联。

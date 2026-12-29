@@ -24,6 +24,7 @@ Closes #
 - [ ] 这是聚焦单一问题的小型 PR，已同步最新 `main`。
 - [ ] 未提交原始数据、处理后数据、模型权重、密钥或大型输出。
 - [ ] 实验使用团队固定的数据划分，未用测试集调参。
-- [ ] 已在本地运行 `ruff check .`、`ruff format --check .` 和 `python -m pytest -q`。
+- [ ] 已在本地运行 `uv run ruff check .`、`uv run ruff format --check .` 和 `uv run pytest -q`。
+- [ ] 如修改依赖，已更新 `pyproject.toml` 与 `uv.lock` 并一起提交。
 - [ ] 如改动数据处理、特征、实验口径或指标，已更新相关文档。
 - [ ] 已请求至少一名队友审查。

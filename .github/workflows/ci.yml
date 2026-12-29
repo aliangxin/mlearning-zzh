@@ -16,20 +16,28 @@ jobs:
   test:
     name: lint-and-test
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/checkout@v7.0.1
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
         with:
-          python-version: "3.12"
-          cache: pip
-      - name: Install development tools
-        run: python -m pip install -r requirements-dev.txt
+          version: "0.13.10"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install Python
+        run: uv python install 3.13
+      - name: Install locked dependencies
+        run: uv sync --frozen --extra dev
       - name: Lint
-        run: ruff check .
+        run: uv run ruff check .
       - name: Check formatting
-        run: ruff format --check .
+        run: uv run ruff format --check .
       - name: Run tests
-        run: python -m pytest -q
+        run: uv run pytest -q
+      - name: Smoke test the CLI
+        run: |
+          uv run fabric-defect make-demo-data --train-per-class 8 --val-per-class 4 --test-per-class 4
+          uv run fabric-defect train --config configs/demo.yaml --output outputs/ci-demo
+          uv run fabric-defect evaluate --model outputs/ci-demo/model.joblib --output outputs/ci-demo/test_metrics.json

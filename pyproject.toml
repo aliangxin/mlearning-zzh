@@ -8,6 +8,26 @@ version = "0.1.0"
 description = "工业表面缺陷 / 织物瑕疵检测：图像增强、纹理特征与分类器对比"
 readme = "README.md"
 requires-python = ">=3.11"
+dependencies = [
+  "numpy>=2.4.6,<3",
+  "pandas>=3.1.2,<4",
+  "opencv-python-headless>=5.1.0.95,<6",
+  "scikit-image>=0.26.0,<1",
+  "scikit-learn>=1.9.1,<2",
+  "matplotlib>=3.11.2,<4",
+  "PyYAML>=6.0.5,<7",
+  "joblib>=1.6,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=9.2,<10",
+  "ruff>=0.17.8,<1",
+  "pre-commit>=4.7,<5",
+]
+
+[project.scripts]
+fabric-defect = "fabric_defect.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
