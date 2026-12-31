@@ -29,4 +29,3 @@ Thumbs.db
 *.onnx
 *.pkl
 *.joblib
-data/
