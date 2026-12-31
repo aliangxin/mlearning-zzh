@@ -1,0 +1,66 @@
+{
+  "seed": 42,
+  "split_method": "StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=seed)",
+  "fold_to_split": {
+    "0": "test",
+    "1": "val",
+    "2": "train",
+    "3": "train",
+    "4": "train"
+  },
+  "image_count": 3067,
+  "class_count": 9,
+  "group_count": 2621,
+  "duplicate_content_groups": 17,
+  "duplicate_content_files": 34,
+  "counts": {
+    "train": {
+      "total": 1839,
+      "normal": 999,
+      "defect": 840,
+      "classes": {
+        "Broken stitch": 67,
+        "Needle mark": 65,
+        "Pinched fabric": 64,
+        "Vertical": 61,
+        "defect free": 999,
+        "hole": 169,
+        "horizontal": 80,
+        "lines": 95,
+        "stain": 239
+      }
+    },
+    "val": {
+      "total": 614,
+      "normal": 333,
+      "defect": 281,
+      "classes": {
+        "Broken stitch": 22,
+        "Needle mark": 22,
+        "Pinched fabric": 22,
+        "Vertical": 20,
+        "defect free": 333,
+        "hole": 56,
+        "horizontal": 28,
+        "lines": 31,
+        "stain": 80
+      }
+    },
+    "test": {
+      "total": 614,
+      "normal": 334,
+      "defect": 280,
+      "classes": {
+        "Broken stitch": 23,
+        "Needle mark": 21,
+        "Pinched fabric": 22,
+        "Vertical": 20,
+        "defect free": 334,
+        "hole": 56,
+        "horizontal": 28,
+        "lines": 31,
+        "stain": 79
+      }
+    }
+  }
+}

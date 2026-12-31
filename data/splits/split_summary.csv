@@ -1,0 +1,28 @@
+split,class_name,label,count
+train,Broken stitch,defect,67
+test,Broken stitch,defect,23
+val,Broken stitch,defect,22
+test,Needle mark,defect,21
+train,Needle mark,defect,65
+val,Needle mark,defect,22
+train,Pinched fabric,defect,64
+test,Pinched fabric,defect,22
+val,Pinched fabric,defect,22
+train,Vertical,defect,61
+val,Vertical,defect,20
+test,Vertical,defect,20
+val,defect free,normal,333
+train,defect free,normal,999
+test,defect free,normal,334
+val,hole,defect,56
+train,hole,defect,169
+test,hole,defect,56
+train,horizontal,defect,80
+test,horizontal,defect,28
+val,horizontal,defect,28
+test,lines,defect,31
+val,lines,defect,31
+train,lines,defect,95
+val,stain,defect,80
+train,stain,defect,239
+test,stain,defect,79
